@@ -1,0 +1,9 @@
+[package]
+name = "pocketchess-sim"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chess-core = { path = "../refs/esp32-rust-chess/crates/chess-core" }
+chess-engine = { path = "../refs/esp32-rust-chess/crates/chess-engine" }
+heapless = "0.9"

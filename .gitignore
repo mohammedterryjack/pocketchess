@@ -1,0 +1,30 @@
+# Build output
+**/target/
+release/
+*.elf
+*.bin.bak
+
+# Device-specific factory flash dump (8 MB)
+backup/original_flash.bin
+
+# Local Python env and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Simulator raw frames
+*.ppm
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+*.pem

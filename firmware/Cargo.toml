@@ -1,0 +1,53 @@
+[package]
+name = "pocketchess"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "PocketChess - Standalone Hybrid E-Ink Chess Computer for Elecrow CrowPanel 2.13 V1.2 (ESP32-S3)"
+
+[[bin]]
+name = "pocketchess"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+selftest = []
+
+[dependencies]
+chess-core = { path = "../refs/esp32-rust-chess/crates/chess-core" }
+chess-engine = { path = "../refs/esp32-rust-chess/crates/chess-engine", features = ["small-acc-stack", "nnue-iram", "nnue-simd"] }
+
+esp-hal = { version = "~1.2.2", features = ["esp32s3", "unstable", "log-04"] }
+esp-rtos = { version = "0.4.0", features = ["esp32s3", "esp-alloc", "embassy", "log-04"] }
+esp-alloc = { version = "0.11.0", features = ["esp32s3"] }
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3", "log-04"] }
+esp-println = { version = "0.18.0", default-features = false, features = ["esp32s3", "uart", "log-04"] }
+esp-backtrace = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
+esp-storage = { version = "0.10.0", features = ["esp32s3"] }
+embedded-storage = "0.3.1"
+log = "0.4.27"
+critical-section = "1.2.0"
+portable-atomic = { version = "1.15.0", default-features = false }
+
+embassy-executor = { version = "0.10.0", features = ["log"] }
+embassy-time = { version = "0.5.0", features = ["log"] }
+embassy-sync = "0.8.0"
+static_cell = "2.1.1"
+heapless = "0.9"
+libm = "0.2"
+
+[build-dependencies]
+cc = "1.2"
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug = 2
+lto = "fat"
+opt-level = 3
+
+[patch.crates-io]
+xtensa-lx-rt = { path = "vendor/xtensa-lx-rt" }

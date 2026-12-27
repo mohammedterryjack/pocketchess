@@ -1,0 +1,7 @@
+# PocketChess 8 MB Flash Partition Table (ESP32-S3)
+# Name,     Type, SubType,   Offset,    Size
+nvs,        data, nvs,       0x9000,    0x6000
+phy_init,   data, phy,       0xf000,    0x1000
+factory,    app,  factory,   0x10000,   0x2F0000
+tinypawn,   data, undefined, 0x300000,  0x100000
+savegame,   data, undefined, 0x400000,  0x10000

@@ -368,9 +368,21 @@ async fn main(_spawner: Spawner) -> ! {
             coalesce_max = None;
         }
 
+        if matches!(state.screen, game::UiScreen::Setup | game::UiScreen::SetupMenu)
+            && state.engine_status != EngineStatus::Ready
+        {
+            cancel_search();
+            led.set_low();
+            state.engine_status = EngineStatus::Ready;
+        }
+
         if let Some(upd) = take_update() {
             if upd.seq == active_seq {
-                state.best_move = Some(upd.best_move);
+                let legal_best = upd.best_move != chess_core::Move::NULL
+                    && chess_core::legal_moves(&state.pos).as_slice().contains(&upd.best_move);
+                if legal_best {
+                    state.best_move = Some(upd.best_move);
+                }
                 if upd.eval_cp.is_some() {
                     state.eval_cp = upd.eval_cp;
                     state.is_tp_only_result = false;
@@ -384,15 +396,17 @@ async fn main(_spawner: Spawner) -> ! {
                 if upd.finished && !upd.is_ponder && state.is_cpu_turn() {
                     led.set_low();
                     state.engine_status = EngineStatus::Ready;
-                    let mv = upd.best_move;
-                    state.apply_move(mv);
-                    state.eval_cp = upd.eval_cp;
-                    state.tp_win_pct = upd.tp_win_pct;
-                    state.search_depth = upd.depth;
-                    state.think_ms = upd.elapsed_ms;
-                    state.best_move = Some(mv);
+                    if legal_best {
+                        state.apply_move(upd.best_move);
+                    }
                     coalesce_until = None;
                     coalesce_max = None;
+                } else if upd.finished && upd.is_ponder {
+                    led.set_low();
+                    state.engine_status = EngineStatus::Ready;
+                    if coalesce_until.is_none() {
+                        state.dirty = true;
+                    }
                 } else if now.saturating_sub(last_ui_refresh_ms) >= 900 && coalesce_until.is_none() {
                     state.dirty = true;
                 }

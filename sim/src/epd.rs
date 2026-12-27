@@ -2,22 +2,16 @@ pub const WIDTH: usize = 250;
 pub const HEIGHT: usize = 122;
 
 pub struct Epd {
-    pub px: [[bool; WIDTH]; HEIGHT],
-    pub partial_refreshes: usize,
-    pub full_refreshes: usize,
+    pub fb: [[bool; WIDTH]; HEIGHT],
 }
 
 impl Epd {
     pub fn new() -> Self {
-        Self {
-            px: [[false; WIDTH]; HEIGHT],
-            partial_refreshes: 0,
-            full_refreshes: 0,
-        }
+        Self { fb: [[false; WIDTH]; HEIGHT] }
     }
 
     pub fn clear_fb(&mut self) {
-        self.px = [[false; WIDTH]; HEIGHT];
+        self.fb = [[false; WIDTH]; HEIGHT];
     }
 
     #[inline(always)]
@@ -25,29 +19,28 @@ impl Epd {
         if x < 0 || y < 0 || x >= WIDTH as i32 || y >= HEIGHT as i32 {
             return;
         }
-        self.px[y as usize][x as usize] = black;
+        self.fb[y as usize][x as usize] = black;
     }
 
-    /// Save as crisp 3x upscaled e-ink PNG (using PPM + python Pillow, or pure PPM converted cleanly).
+    pub fn black_pixel_count(&self) -> usize {
+        self.fb.iter().flat_map(|r| r.iter()).filter(|&&b| b).count()
+    }
+
     pub fn save_ppm(&self, path: &str, scale: usize) {
-        use std::io::Write;
         let w = WIDTH * scale;
         let h = HEIGHT * scale;
-        let mut f = std::fs::File::create(path).expect("create ppm");
-        write!(f, "P6\n{} {}\n255\n", w, h).unwrap();
-        // Realistic high-contrast monochrome e-paper palette: paper=#F2F1EA, ink=#141418
-        let mut row = Vec::with_capacity(w * 3);
+        let mut out = format!("P6\n{} {}\n255\n", w, h).into_bytes();
         for y in 0..HEIGHT {
-            row.clear();
-            for x in 0..WIDTH {
-                let rgb: [u8; 3] = if self.px[y][x] { [20, 20, 24] } else { [242, 241, 234] };
-                for _ in 0..scale {
-                    row.extend_from_slice(&rgb);
+            for _ in 0..scale {
+                for x in 0..WIDTH {
+                    let px = if self.fb[y][x] { [20u8, 22, 24] } else { [244u8, 243, 236] };
+                    for _ in 0..scale {
+                        out.extend_from_slice(&px);
+                    }
                 }
             }
-            for _ in 0..scale {
-                f.write_all(&row).unwrap();
-            }
         }
+        std::fs::write(path, out).expect("write ppm");
     }
 }
+

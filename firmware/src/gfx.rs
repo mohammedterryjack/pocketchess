@@ -4,7 +4,7 @@
 //! - Left 122x122: Full 8x8 chessboard (15x15 squares + 1px border)
 //! - Right 126x122: Best move (large), eval, depth, time, engine status, controls
 
-use chess_core::{Color, Move, PieceKind, Square, to_san};
+use chess_core::{Color, Move, PieceKind, Square, legal_moves, to_san};
 use crate::epd::Epd;
 use crate::game::{EngineKind, GameState, MenuChoice, SelectionStage, SetupMenuChoice, SideControl, TimePreset, UiScreen, kind_char, kind_name, sq_name};
 
@@ -706,7 +706,7 @@ fn render_panel(epd: &mut Epd, state: &GameState) {
         let _ = core::fmt::write(&mut sub, format_args!("{} BEST", eng_tag));
         draw_text(epd, x, 16, &sub, 1, true);
         let big = if let Some(m) = state.best_move {
-            if m != Move::NULL {
+            if m != Move::NULL && legal_moves(&state.pos).as_slice().contains(&m) {
                 let san = to_san(&state.pos, m);
                 let mut b = heapless::String::<12>::new();
                 let _ = b.push_str(san.as_str());
@@ -731,7 +731,7 @@ fn render_panel(epd: &mut Epd, state: &GameState) {
     match ctrl {
         SideControl::PlayerAssist => {
             if let Some(m) = state.best_move {
-                if m != Move::NULL {
+                if m != Move::NULL && legal_moves(&state.pos).as_slice().contains(&m) {
                     let san = to_san(&state.pos, m);
                     if let Some(ev) = state.eval_display() {
                         let _ = core::fmt::write(&mut line1, format_args!("HINT:{} {}", san.as_str(), ev.as_str()));
@@ -1023,7 +1023,7 @@ fn menu_label(state: &GameState, item: MenuChoice) -> heapless::String<38> {
         }
         MenuChoice::PlayHint => {
             if let Some(m) = state.best_move {
-                if m != Move::NULL {
+                if m != Move::NULL && legal_moves(&state.pos).as_slice().contains(&m) {
                     let san = to_san(&state.pos, m);
                     let _ = core::fmt::write(&mut s, format_args!("Play Hint ({})", san.as_str()));
                     return s;

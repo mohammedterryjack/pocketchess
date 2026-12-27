@@ -653,7 +653,28 @@ impl GameState {
                 let _ = fen.push('/');
             }
         }
-        let _ = fen.push_str(if side_to_move == Color::White { " w - - 0 1" } else { " b - - 0 1" });
+        let _ = fen.push_str(if side_to_move == Color::White { " w " } else { " b " });
+        let mut castling = heapless::String::<4>::new();
+        let wk_home = self.setup_piece_at(Square::from_coords(4, 0)) == Some(Piece::new(Color::White, PieceKind::King));
+        if wk_home && self.setup_piece_at(Square::from_coords(7, 0)) == Some(Piece::new(Color::White, PieceKind::Rook)) {
+            let _ = castling.push('K');
+        }
+        if wk_home && self.setup_piece_at(Square::from_coords(0, 0)) == Some(Piece::new(Color::White, PieceKind::Rook)) {
+            let _ = castling.push('Q');
+        }
+        let bk_home = self.setup_piece_at(Square::from_coords(4, 7)) == Some(Piece::new(Color::Black, PieceKind::King));
+        if bk_home && self.setup_piece_at(Square::from_coords(7, 7)) == Some(Piece::new(Color::Black, PieceKind::Rook)) {
+            let _ = castling.push('k');
+        }
+        if bk_home && self.setup_piece_at(Square::from_coords(0, 7)) == Some(Piece::new(Color::Black, PieceKind::Rook)) {
+            let _ = castling.push('q');
+        }
+        if castling.is_empty() {
+            let _ = fen.push('-');
+        } else {
+            let _ = fen.push_str(castling.as_str());
+        }
+        let _ = fen.push_str(" - 0 1");
 
         let Ok(parsed) = Position::from_fen(fen.as_str()) else {
             self.setup_err = Some("INVALID POSITION");
@@ -686,6 +707,17 @@ impl GameState {
     }
 
     pub fn apply_move(&mut self, m: Move) {
+        if self.moves.len() >= MAX_SAVED_MOVES {
+            // Rebase start_pos so ultra-long >256-ply games never desync undo or flash save.
+            let mut f = heapless::String::<MAX_FEN_BYTES>::new();
+            if self.pos.write_fen(&mut f).is_ok() {
+                self.start_pos = self.pos.clone();
+                self.custom_start_fen = Some(f);
+                self.moves.clear();
+                self.hashes.clear();
+                let _ = self.hashes.push(self.pos.hash());
+            }
+        }
         self.pos = self.pos.make_move(m);
         let _ = self.moves.push(m);
         let _ = self.hashes.push(self.pos.hash());

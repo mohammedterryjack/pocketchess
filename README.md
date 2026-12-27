@@ -210,4 +210,17 @@ Fix:
 - Button polling stays active during full refresh.
 
 Release SHA256: `8b82450d4307441d890521b644c8e73401220efba912e56bd600ae43895cf7c3` (526736 bytes).
+---
 
+## Phase 8 — Adversarial End-to-End Testing, Code Audit & Polish
+
+- **Bug fixes caught by audit:**
+  - Cleared stale `best_move` after CPU plays a move so `to_san` never formats the previous turn's move on the next turn.
+  - AI Assist completion now turns off the status LED, sets engine status `Ready`, and triggers an immediate final UI refresh.
+  - Guarded CPU move application and `gfx::to_san` against `Move::NULL` or non-legal moves.
+  - Entering Board Setup cancels any active Core 1 search and turns off the LED.
+  - Setup Board now infers `KQkq` castling rights when Kings and Rooks sit on their home squares.
+  - Ultra-long games (>256 plies) rebase `start_pos` automatically so `Undo` and `PCH3` saves never desync.
+- **Panic safety & cleanliness:** Removed `.expect()` from `storage.rs` (`with_flash` returns `Option`), extracted pure `encode_saved` / `decode_saved` for `PCH3`, removed unused `epd.rs` methods (**0 Rust compiler warnings** on ESP32-S3 and host simulator), and consolidated `sim/src/` modules.
+- **Adversarial test suite (`cd sim && cargo test --release`):** 10/10 tests passed (promotion Q/R/B/N + capture-mate + undo, castling + setup inference, normal & pinned en passant + undo, checkmate/stalemate/50-move/3-fold/material + recovery, flipped visual ordering, all 81 SideControl x EngineKind combos, all 5 Setup presets + invalid-position rejection, >256-ply rebase, `PCH3` corruption suite, and a 10,000-step random input fuzz test across all screens).
+- **Release Binary:** `pocketchess-app-merged.bin` (527712 bytes, SHA256 `eef860e46ed72f098a58de77a3a45123eb71b2aa1b01cd7a4394211242535b82`).

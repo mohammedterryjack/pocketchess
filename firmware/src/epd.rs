@@ -85,10 +85,6 @@ impl<'a> Epd<'a> {
         self.write_byte(val);
     }
 
-    fn wait_busy(&mut self) {
-        self.wait_busy_with(|| {});
-    }
-
     fn wait_busy_with<F: FnMut()>(&mut self, mut poll_fn: F) {
         // JD79661 V1.2: BUSY is LOW while busy, HIGH when idle (with 5s safety timeout).
         // Poll input buttons every ~2ms so rapid dial clicks are NEVER dropped during refresh!
@@ -261,36 +257,6 @@ impl<'a> Epd<'a> {
         self.trigger_refresh_with(|| {});
         self.prev_fb.copy_from_slice(&self.fb);
         self.partial_count = 0;
-    }
-
-    /// Fast DU partial refresh (minimal flicker). Automatically performs a full GC refresh
-    /// every PARTIALS_BEFORE_FULL updates to prevent ghosting.
-    pub fn refresh_partial(&mut self) {
-        if self.fb == self.prev_fb {
-            return; // Avoid unnecessary screen refreshes!
-        }
-        if self.partial_count >= PARTIALS_BEFORE_FULL {
-            self.refresh_full();
-            return;
-        }
-        if self.sleeping {
-            self.init();
-        }
-        self.cmd(0x50);
-        self.data(0xD7);
-
-        self.cmd(0x10);
-        for i in 0..FB_SIZE {
-            self.data(self.prev_fb[i]);
-        }
-        self.cmd(0x13);
-        for i in 0..FB_SIZE {
-            self.data(self.fb[i]);
-        }
-        self.load_lut_du();
-        self.trigger_refresh_with(|| {});
-        self.prev_fb.copy_from_slice(&self.fb);
-        self.partial_count += 1;
     }
 
     /// Full GC refresh while continuously polling buttons (zero dropped clicks).

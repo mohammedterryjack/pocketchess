@@ -18,6 +18,10 @@ Each side, White and Black, can be a **player**, a **player with AI Assist** (a 
 
 *Choosing a move: pick a piece type (P N B R Q K), then the piece, then the destination.*
 
+## Demo video
+
+[Watch the PocketChess demo video](https://github.com/mohammedterryjack/pocketchess/blob/main/docs/media/pocketchess-demo.mp4) (89 s). It opens with photos of the real device. The gameplay is rendered by the project's host simulator, using the same game and graphics code as the firmware.
+
 ## Hardware
 
 | Part | Role |

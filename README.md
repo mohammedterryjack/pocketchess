@@ -169,6 +169,8 @@ flash.sh      Flash firmware and TinyPawn weights
 
 ## Credits and licences
 
+PocketChess's own code is released under the MIT License, copyright (c) 2026 Mohammed Terry-Jack: see [LICENSE](LICENSE). The bundled third-party engines and libraries keep their own licences and copyright notices:
+
 - [ESP32 Rust Chess](https://github.com/j3corre/esp32-rust-chess) by Jan Blaha, MIT License. It provides the chess rules (`chess-core`) and the NNUE search engine (`chess-engine`) used as AI 1. Its search and evaluation began as a Rust port of tinychess/Dog by Folkert van Heusden (MIT). Licence: [refs/esp32-rust-chess/LICENSE](refs/esp32-rust-chess/LICENSE), third-party notes: [refs/esp32-rust-chess/THIRD_PARTY.md](refs/esp32-rust-chess/THIRD_PARTY.md).
 - [TinyPawn](https://github.com/Xtardy/tinypawn) by Xavier Tardy, MIT License, derived from the pawn model architecture and training code by Deven Joshi. It provides the *David* INT8 transformer used as AI 2 (`pawn_int8.c`, `dot22_s3.S`, `chess_pos.c`) and its weights `david.bin`. Licence: [refs/tinypawn/LICENSE](refs/tinypawn/LICENSE).
 - `xtensa-lx-rt` (vendored under `firmware/vendor/`), MIT OR Apache-2.0.
